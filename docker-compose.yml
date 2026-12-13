@@ -1,0 +1,39 @@
+services:
+  mysql-loan-db:
+    build: ./docker/mysql
+    container_name: mysql-loan-db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis-loan-cache:
+    build: ./docker/redis
+    container_name: redis-loan-cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kafka-loan-broker:
+    build: ./docker/kafka
+    container_name: kafka-loan-broker
+    ports:
+      - "9092:9092"
+    volumes:
+      - kafka_data:/tmp/kraft-combined-logs
+
+volumes:
+  mysql_data:
+  redis_data:
+  kafka_data:
